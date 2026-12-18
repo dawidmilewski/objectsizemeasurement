@@ -35,34 +35,23 @@ def analyze_objects(image: np.ndarray, bok_cm: float) -> AnalyzeResponse:
     measured_objects = []
 
     for idx, obiekt in enumerate(detected_contours):
-        (
-            rogi_prostokata_px,
-            czworokat_px,
-            prostokat_cm,
-            dl,
-            szer,
-            czworokat_cm,
-            pelny_hull_cm,
-            boki_szczegoly,
-            metoda,
-        ) = oblicz_wymiary_obiektu(H, obiekt["hull_px"], H_inv=H_inv)
+        wynik = oblicz_wymiary_obiektu(H, obiekt["kontur_px"], H_inv=H_inv)
 
         measured_objects.append(
             MeasuredObject(
                 id=idx + 1,
-                surowy_hull_px=obiekt["hull_px"].reshape(-1, 2).tolist(),
-                rogi_prostokata_px=rogi_prostokata_px.reshape(-1, 2).tolist(),
-                czworokat_px=czworokat_px.reshape(-1, 2).tolist(),
-                prostokat_cm=prostokat_cm.reshape(4, 2).tolist(),
-                dlugosc_cm=float(dl),
-                szerokosc_cm=float(szer),
-                czworokat_cm=czworokat_cm.reshape(-1, 2).tolist(),
-                pelny_hull_cm=pelny_hull_cm.reshape(-1, 2).tolist(),
-                boki_czworokata_cm=[float(b) for b in boki_szczegoly],
-                metoda=metoda,
+                surowy_hull_px=wynik["hull_px"].reshape(-1, 2).tolist(),
+                rogi_prostokata_px=wynik["minrect_px"].reshape(-1, 2).tolist(),
+                czworokat_px=wynik["approx_px"].reshape(-1, 2).tolist(),
+                prostokat_cm=wynik["minrect_cm"].reshape(4, 2).tolist(),
+                dlugosc_cm=float(wynik["dlugosc_cm"]),
+                szerokosc_cm=float(wynik["szerokosc_cm"]),
+                czworokat_cm=wynik["approx_cm"].reshape(-1, 2).tolist(),
+                pelny_hull_cm=wynik["hull_cm"].reshape(-1, 2).tolist(),
+                boki_czworokata_cm=[float(b) for b in wynik["approx_boki_cm"]],
+                metoda=wynik["metoda"],
             )
         )
-
     return AnalyzeResponse(
         width=width,
         height=height,

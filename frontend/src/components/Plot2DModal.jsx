@@ -170,9 +170,9 @@ export default function Plot2DModal({ objects, arucoSize, onClose }) {
               <span>ArUco ({arucoSize} × {arucoSize} cm)</span>
             </div>
             <div className="legend-styles">
-              <span>• Kropkowana: Pełna otoczka</span>
-              <span>— Ciągła: Czworokąt</span>
-              <span>- - Przerywana: minAreaRect</span>
+              <span>• Kropkowana: Otoczka wypukła</span>
+              <span>— Ciągła: Czworokąt wpisany (approxPolyDP)</span>
+              <span>- - Przerywana: Prostokąt opisany (minAreaRect)</span>
             </div>
             <div className="legend-objects">
               {objects.map((obj, idx) => {

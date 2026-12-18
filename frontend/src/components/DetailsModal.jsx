@@ -12,8 +12,8 @@ export default function DetailsModal({ object, onClose }) {
         </div>
         <p className="method-badge">
           {object.metoda === "czworokat"
-            ? "Uśredniony czworokąt (wymiar pokrywa >90% kształtu)"
-            : "minAreaRect (kształt nieregularny, obwiednia)"}
+            ? "Czworokąt wpisany - aproksymujący (obiekt prostokątny, pokrycie >= 90%)"
+            : "Prostokąt opisany — minAreaRect (obiekt obły lub nieregularny)"}
         </p>
         <div className="edges-box">
           <h3>Długości krawędzi</h3>

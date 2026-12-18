@@ -66,7 +66,6 @@ def wykryj_kontury(obraz, punkty_aruco):
         if oblicz_dlugosc_boku(srodek_obj, srodek_aruco) < 100:
             continue
 
-        hull = cv2.convexHull(cnt)
-        prawidlowe_obiekty.append({"hull_px": hull})
+        prawidlowe_obiekty.append({"kontur_px": cnt})
 
     return prawidlowe_obiekty
