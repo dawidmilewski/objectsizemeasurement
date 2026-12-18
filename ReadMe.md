@@ -25,8 +25,8 @@ Wymagania: Python 3.10+, Node.js 18+ (wymagany wyłącznie do jednorazowego zbud
 Aplikacja została zrealizowana w architekturze klient–serwer z wyraźnym rozdzieleniem logiki obliczeniowej od warstwy sieciowej i prezentacji:
 
 * `backend/core_math.py` – matematyczny silnik rzutowania. Zawiera autorską implementację wyznaczania macierzy homografii, przeliczania punktów z dzieleniem perspektywicznym oraz obliczania długości odcinków (NumPy).
-* `backend/vision.py` – moduł przetwarzania obrazu w OpenCV. Realizuje detekcję znacznika ArUco z precyzją subpikselową oraz ekstrakcję otoczek wypukłych obiektów (filtr Gaussa, progowanie adaptacyjne, maskowanie znacznika, domknięcie morfologiczne).
-* `backend/measurement.py` – analityka kształtów i algorytm decyzyjny. Rzutuje wierzchołki otoczki na centymetry, przeprowadza aproksymację wielokątną (`approxPolyDP`) z regułą 90% oraz rzutowanie odwrotne na piksele.
+* `backend/vision.py` – moduł przetwarzania obrazu w OpenCV. Realizuje detekcję znacznika ArUco z precyzją subpikselową oraz ekstrakcję i filtrowanie surowych konturów obiektów (filtr Gaussa, progowanie adaptacyjne, maskowanie znacznika, domknięcie morfologiczne).
+* `backend/measurement.py` – analityka kształtów i algorytm decyzyjny. Wyznacza otoczkę wypukłą (`convexHull`), rzutuje punkty konturu i otoczki na centymetry, oblicza wymiary dwiema metodami (`approxPolyDP` oraz `minAreaRect`) wraz z polami powierzchni, stosuje regułę progu 90% oraz wykonuje rzutowanie odwrotne na piksele.
 * `backend/image_utils.py` – dekodowanie strumienia bajtów, ograniczanie rozdzielczości obrazu (maks. 3200 px) oraz kodowanie podglądu w Base64.
 * `backend/schemas.py` – modele danych Pydantic definiujące strukturę odpowiedzi JSON.
 * `backend/measurement_service.py` – warstwa usługowa łącząca przetwarzanie obrazu z modelami odpowiedzi API.
@@ -38,8 +38,8 @@ Aplikacja została zrealizowana w architekturze klient–serwer z wyraźnym rozd
 
 System operuje na hybrydowym potoku detekcyjnym i pomiarowym:
 
-1. Ekstrakcja danych (`vision.py`): Filtr Gaussa wygładza teksturę tła i niweluje szum matrycy. Następnie progowanie adaptacyjne dokonuje binaryzacji w lokalnych oknach, co zapobiega gubieniu krawędzi przy nierównomiernym oświetleniu i cieniach. Wykryte kontury są filtrowane i zamykane otoczką wypukłą.
-2. Decyzja pomiarowa (`measurement.py`): Wierzchołki otoczki wypukłej są rzutowane na płaszczyznę rzeczywistą i przybliżane czworokątem. Jeżeli czworokąt pokrywa co najmniej 90% pola otoczki (np. banknot, dokument), wymiary wyznaczane są jako średnie długości naprzeciwległych boków. W przeciwnym razie (obiekty okrągłe lub nieregularne, np. moneta, kluczyk) stosowana jest obwiednia `minAreaRect`.
+1. Ekstrakcja danych (`vision.py`): Filtr Gaussa wygładza teksturę tła i niweluje szum matrycy. Następnie progowanie adaptacyjne dokonuje binaryzacji w lokalnych oknach, co zapobiega gubieniu krawędzi przy nierównomiernym oświetleniu i cieniach. Wykryte kontury są filtrowane i zwracane w postaci surowej, co zachowuje dokładny kształt obiektu.
+2. Decyzja pomiarowa (`measurement.py`): Dla każdego surowego konturu wyznaczana jest otoczka wypukła (`convexHull`), a punkty rzutowane są na płaszczyznę rzeczywistą w centymetrach. Następnie wyznaczane są dwa przybliżenia: wpisany czworokąt aproksymujący (`approxPolyDP`) oraz prostokąt opisany (`minAreaRect`). Jeżeli pole czworokąta pokrywa co najmniej 90% pola otoczki (np. banknot, dokument), wymiary wyznaczane są jako średnie długości naprzeciwległych boków. W przeciwnym razie (obiekty okrągłe lub nieregularne, np. moneta, kluczyk) stosowana jest obwiednia `minAreaRect`.
 
 ## Dokumentacja Zdjęć Testowych
 
