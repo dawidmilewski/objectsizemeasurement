@@ -4,6 +4,7 @@ export default function Sidebar({
   onArucoInputChange,
   arucoFound,
   objects,
+  activeObjectId,
   onUploadClick,
   onAnalyze,
   onOpenChart,
@@ -62,29 +63,32 @@ export default function Sidebar({
           {objects.length === 0 ? (
             <div className="empty-state">Brak wykrytych obiektów</div>
           ) : (
-            objects.map((obj, idx) => (
-              <div key={obj.id} className="result-card">
-                <div className="result-info">
-                  <strong>Obiekt {idx + 1}</strong>
-                  <span>Długość: {obj.dlugosc_cm.toFixed(2)} cm</span>
-                  <span>Szerokość: {obj.szerokosc_cm.toFixed(2)} cm</span>
+            objects.map((obj, idx) => {
+              const isActive = activeObjectId === obj.id;
+              return (
+                <div key={obj.id} className={`result-card ${isActive ? "active" : ""}`}>
+                  <div className="result-info">
+                    <strong>Obiekt {idx + 1}</strong>
+                    <span>Długość: {obj.dlugosc_cm.toFixed(2)} cm</span>
+                    <span>Szerokość: {obj.szerokosc_cm.toFixed(2)} cm</span>
+                  </div>
+                  <div className="result-actions">
+                    <button
+                      className={`btn-small ${isActive ? "btn-active" : "btn-outline"}`}
+                      onClick={() => onShowDetails(obj.id)}
+                    >
+                      Szczegóły
+                    </button>
+                    <button
+                      className="btn-small btn-danger"
+                      onClick={() => onDeleteObject(obj.id)}
+                    >
+                      ✕
+                    </button>
+                  </div>
                 </div>
-                <div className="result-actions">
-                  <button
-                    className="btn-small btn-outline"
-                    onClick={() => onShowDetails({ ...obj, displayIndex: idx + 1 })}
-                  >
-                    Szczegóły
-                  </button>
-                  <button
-                    className="btn-small btn-danger"
-                    onClick={() => onDeleteObject(obj.id)}
-                  >
-                    ✕
-                  </button>
-                </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </section>

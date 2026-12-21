@@ -22,6 +22,8 @@ class MeasuredObject(BaseModel):
     prostokat_cm: List[List[float]]
     dlugosc_cm: float
     szerokosc_cm: float
+    pole_powierzchni_cm2: float
+    stosunek_pol_proc: float
     czworokat_cm: List[List[float]]
     pelny_hull_cm: List[List[float]]
     boki_czworokata_cm: List[float]

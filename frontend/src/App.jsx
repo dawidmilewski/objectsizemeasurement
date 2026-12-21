@@ -21,7 +21,8 @@ export default function App() {
     "Wczytaj zdjęcie ze znacznikiem ArUco, aby rozpocząć."
   );
   const [errorMessage, setErrorMessage] = useState(null);
-  const [detailsObject, setDetailsObject] = useState(null);
+  const [selectedObjectId, setSelectedObjectId] = useState(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [showChart, setShowChart] = useState(false);
 
   const fileInputRef = useRef(null);
@@ -37,6 +38,12 @@ export default function App() {
     handleMouseUp,
   } = useZoomPan();
 
+  const selectedIndex = objects.findIndex((item) => item.id === selectedObjectId);
+  const detailsObject =
+    selectedIndex !== -1
+      ? { ...objects[selectedIndex], displayIndex: selectedIndex + 1 }
+      : null;
+
   const triggerFileInput = () => {
     fileInputRef.current?.click();
   };
@@ -49,6 +56,8 @@ export default function App() {
     setImageSrc(null);
     setArucoPoints(null);
     setObjects([]);
+    setDetailsOpen(false);
+    setSelectedObjectId(null);
     setErrorMessage(null);
     setLoading(true);
     setStatusMessage("Wczytywanie obrazu i wyszukiwanie znacznika ArUco...");
@@ -84,6 +93,8 @@ export default function App() {
     }
 
     setErrorMessage(null);
+    setDetailsOpen(false);
+    setSelectedObjectId(null);
     setLoading(true);
     setStatusMessage("Trwa wykrywanie konturów i przeliczanie wymiarów...");
 
@@ -100,8 +111,21 @@ export default function App() {
     }
   };
 
+  const handleToggleDetails = (id) => {
+    if (detailsOpen && selectedObjectId === id) {
+      setDetailsOpen(false);
+    } else {
+      setSelectedObjectId(id);
+      setDetailsOpen(true);
+    }
+  };
+
   const handleDeleteObject = (id) => {
     setObjects((prev) => prev.filter((item) => item.id !== id));
+    if (selectedObjectId === id) {
+      setDetailsOpen(false);
+      setSelectedObjectId(null);
+    }
   };
 
   return (
@@ -120,10 +144,11 @@ export default function App() {
         onArucoInputChange={setArucoInput}
         arucoFound={Boolean(arucoPoints)}
         objects={objects}
+        activeObjectId={detailsOpen ? selectedObjectId : null}
         onUploadClick={triggerFileInput}
         onAnalyze={handleAnalyze}
         onOpenChart={() => setShowChart(true)}
-        onShowDetails={setDetailsObject}
+        onShowDetails={handleToggleDetails}
         onDeleteObject={handleDeleteObject}
       />
 
@@ -138,23 +163,30 @@ export default function App() {
           onResetZoom={resetView}
         />
 
-        <ImageCanvas
-          stageRef={stageRef}
-          imageSrc={imageSrc}
-          imgSize={imgSize}
-          arucoPoints={arucoPoints}
-          objects={objects}
-          zoom={zoom}
-          pan={pan}
-          onUploadClick={triggerFileInput}
-          onWheel={handleWheel}
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-        />
-      </main>
+        <div className="workspace-content">
+          <ImageCanvas
+            stageRef={stageRef}
+            imageSrc={imageSrc}
+            imgSize={imgSize}
+            arucoPoints={arucoPoints}
+            objects={objects}
+            highlightedObjectId={detailsOpen ? selectedObjectId : null}
+            zoom={zoom}
+            pan={pan}
+            onUploadClick={triggerFileInput}
+            onWheel={handleWheel}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUp}
+          />
 
-      <DetailsModal object={detailsObject} onClose={() => setDetailsObject(null)} />
+          <DetailsModal
+            object={detailsObject}
+            isOpen={detailsOpen && Boolean(detailsObject)}
+            onClose={() => setDetailsOpen(false)}
+          />
+        </div>
+      </main>
 
       {showChart && (
         <Plot2DModal

@@ -6,6 +6,7 @@ export default function ImageCanvas({
   imgSize,
   arucoPoints,
   objects,
+  highlightedObjectId,
   zoom,
   pan,
   onUploadClick,
@@ -70,22 +71,30 @@ export default function ImageCanvas({
               const targetPoly =
                 obj.metoda === "czworokat" ? obj.czworokat_px : obj.rogi_prostokata_px;
               const [cx, cy] = getCentroid(targetPoly);
+              const isSelected = highlightedObjectId === obj.id;
+              const isDimmed = highlightedObjectId !== null && !isSelected;
 
               return (
-                <g key={obj.id}>
+                <g
+                  key={obj.id}
+                  style={{
+                    opacity: isDimmed ? 0.3 : 1,
+                    transition: "opacity 0.2s ease",
+                  }}
+                >
                   {obj.surowy_hull_px.length > 0 && (
                     <polygon
                       points={toSvgPoints(obj.surowy_hull_px)}
                       fill="none"
                       stroke="#ef4444"
-                      strokeWidth={strokeBase * 1.2}
+                      strokeWidth={isSelected ? strokeBase * 1.5 : strokeBase * 1.2}
                     />
                   )}
                   <polygon
                     points={toSvgPoints(targetPoly)}
-                    fill="rgba(34, 197, 94, 0.12)"
-                    stroke="#22c55e"
-                    strokeWidth={strokeBase}
+                    fill={isSelected ? "rgba(34, 197, 94, 0.26)" : "rgba(34, 197, 94, 0.12)"}
+                    stroke={isSelected ? "#4ade80" : "#22c55e"}
+                    strokeWidth={isSelected ? strokeBase * 1.6 : strokeBase}
                   />
                   <text
                     x={cx}

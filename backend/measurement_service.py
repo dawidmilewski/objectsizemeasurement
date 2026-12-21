@@ -46,6 +46,8 @@ def analyze_objects(image: np.ndarray, bok_cm: float) -> AnalyzeResponse:
                 prostokat_cm=wynik["minrect_cm"].reshape(4, 2).tolist(),
                 dlugosc_cm=float(wynik["dlugosc_cm"]),
                 szerokosc_cm=float(wynik["szerokosc_cm"]),
+                pole_powierzchni_cm2=float(wynik["kontur_pole_cm2"]),
+                stosunek_pol_proc=float(wynik["stosunek_pol"] * 100.0),
                 czworokat_cm=wynik["approx_cm"].reshape(-1, 2).tolist(),
                 pelny_hull_cm=wynik["hull_cm"].reshape(-1, 2).tolist(),
                 boki_czworokata_cm=[float(b) for b in wynik["approx_boki_cm"]],
